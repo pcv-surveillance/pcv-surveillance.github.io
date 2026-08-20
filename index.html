@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pneumococcal Surveillance Dashboard</title>
+<meta name="description" content="Hospital-based surveillance of Streptococcus pneumoniae among children aged 2-59 months at four tertiary hospitals in Bangladesh.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root {
+    --ground:  #f4f6f7;
+    --ink:     #14312f;
+    --muted:   #5c7472;
+    --accent:  #0f6d68;
+    --line:    #d8e0df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0d1a1a;
+      --ink:    #e6eeed;
+      --muted:  #8fa8a6;
+      --accent: #4bb3ac;
+      --line:   #22403e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* The app fills the window. 100dvh rather than 100vh so mobile browser
+     chrome does not push the bottom of the dashboard off-screen. */
+  #app {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    display: block;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  #app.ready { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    #app { transition: none; }
+  }
+
+  /* Shown until the iframe reports load, then faded out. The app itself takes
+     a while to wake when the instance has been idle. */
+  #splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem;
+    text-align: center;
+    background: var(--ground);
+    transition: opacity .4s ease;
+  }
+  #splash.done { opacity: 0; pointer-events: none; }
+
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 3s; }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.05rem, 3.2vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0;
+    max-width: 34rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  #slow { display: none; }
+  #slow.show { display: block; }
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<iframe
+  id="app"
+  title="Pneumococcal Surveillance Dashboard"
+  src="https://tanjimrafi.shinyapps.io/pcv10-surveillance/"
+  allow="fullscreen"></iframe>
+
+<div id="splash">
+  <div class="spinner" role="status" aria-label="Loading the dashboard"></div>
+  <h1>Pneumococcal Surveillance Dashboard</h1>
+  <p>Loading. The server sleeps when unused, so the first visit of the day can
+     take up to a minute.</p>
+  <p id="slow">
+    Still waiting? Open it directly at
+    <a href="https://tanjimrafi.shinyapps.io/pcv10-surveillance/">shinyapps.io</a>.
+  </p>
+</div>
+
+<script>
+  var app    = document.getElementById("app");
+  var splash = document.getElementById("splash");
+  var slow   = document.getElementById("slow");
+
+  app.addEventListener("load", function () {
+    app.classList.add("ready");
+    splash.classList.add("done");
+    // Remove from the tree so it never traps focus or clicks.
+    setTimeout(function () { splash.remove(); }, 500);
+  });
+
+  // If the free-tier instance is cold, or the app is over its monthly hours,
+  // give the visitor a way out rather than an endless spinner.
+  setTimeout(function () {
+    if (!app.classList.contains("ready")) slow.classList.add("show");
+  }, 20000);
+</script>
+
+</body>
+</html>
